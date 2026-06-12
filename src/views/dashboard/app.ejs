@@ -1,0 +1,1263 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Superblog Dashboard</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/vue@3/dist/vue.global.prod.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --canvas: #F7F6F3;
+      --surface: #FFFFFF;
+      --surface-2: #F9F9F8;
+      --border: #EAEAEA;
+      --text: #111111;
+      --text-secondary: #787774;
+      --accent-blue-bg: #E1F3FE;
+      --accent-blue-text: #1F6C9F;
+      --accent-green-bg: #EDF3EC;
+      --accent-green-text: #346538;
+      --accent-red-bg: #FDEBEC;
+      --accent-red-text: #9F2F2D;
+      --accent-yellow-bg: #FBF3DB;
+      --accent-yellow-text: #956400;
+      --radius-sm: 4px;
+      --radius: 8px;
+    }
+    * { box-sizing: border-box; }
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--canvas);
+      color: var(--text);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+    h1, h2, h3, .editorial {
+      font-family: 'Instrument Serif', Georgia, serif;
+      letter-spacing: -0.02em;
+      line-height: 1.1;
+    }
+    code, kbd, .mono {
+      font-family: 'JetBrains Mono', 'SF Mono', monospace;
+      font-size: 0.85em;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      padding: 9px 16px; font-size: 13px; font-weight: 500; letter-spacing: 0.01em;
+      border-radius: var(--radius-sm); border: 1px solid transparent;
+      cursor: pointer; transition: all 150ms ease; line-height: 1;
+      background: transparent; color: var(--text);
+    }
+    .btn:hover { transform: translateY(-1px); }
+    .btn:active { transform: scale(0.98); }
+    .btn-primary {
+      background: var(--text); color: #fff; border-color: var(--text);
+    }
+    .btn-primary:hover { background: #333; border-color: #333; }
+    .btn-secondary {
+      background: var(--surface); color: var(--text); border-color: var(--border);
+    }
+    .btn-secondary:hover { background: var(--canvas); }
+    .btn-ghost {
+      background: transparent; color: var(--text-secondary); border-color: transparent;
+    }
+    .btn-ghost:hover { background: var(--surface-2); color: var(--text); }
+    .btn-error {
+      background: var(--accent-red-bg); color: var(--accent-red-text); border-color: transparent;
+    }
+    .btn-error:hover { opacity: 0.9; }
+    .btn-success {
+      background: var(--accent-green-bg); color: var(--accent-green-text); border-color: transparent;
+    }
+    .btn-warning {
+      background: var(--accent-yellow-bg); color: var(--accent-yellow-text); border-color: transparent;
+    }
+    .btn:disabled { opacity: 0.4; cursor: not-allowed; transform: none; }
+    .btn-sm { padding: 6px 12px; font-size: 12px; }
+    .btn-xs { padding: 4px 8px; font-size: 11px; }
+    .btn-outline { background: transparent; border-color: var(--border); color: var(--text); }
+    .btn-outline:hover { background: var(--surface-2); }
+
+    /* Cards */
+    .card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius); overflow: hidden;
+    }
+    .card-body { padding: 24px; }
+    .card-title { font-size: 20px; font-weight: 600; margin-bottom: 8px; }
+    .card-actions { display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
+
+    /* Form controls */
+    .form-control { margin-bottom: 20px; }
+    .form-control:last-child { margin-bottom: 0; }
+    .label {
+      display: block; font-size: 11px; font-weight: 600;
+      text-transform: uppercase; letter-spacing: 0.06em;
+      color: var(--text-secondary); margin-bottom: 6px;
+    }
+    .label-text-alt { font-size: 12px; font-weight: 400; text-transform: none; letter-spacing: 0; }
+    .input, .textarea, .select {
+      width: 100%; padding: 10px 12px; font-size: 14px;
+      background: var(--surface); color: var(--text);
+      border: 1px solid var(--border); border-radius: var(--radius-sm);
+      outline: none; transition: border-color 150ms;
+      font-family: inherit;
+    }
+    .input:focus, .textarea:focus, .select:focus {
+      border-color: var(--text-secondary);
+    }
+    .input:disabled, .textarea:disabled, .select:disabled {
+      background: var(--canvas); color: var(--text-secondary);
+    }
+    .textarea { resize: vertical; min-height: 80px; }
+    .select { appearance: auto; padding-right: 28px; }
+    .checkbox {
+      width: 18px; height: 18px; accent-color: var(--text);
+    }
+    .toggle {
+      width: 40px; height: 22px; accent-color: var(--text);
+    }
+    .cursor-pointer { cursor: pointer; }
+    .gap-2 { gap: 8px; }
+
+    /* Badges */
+    .badge {
+      display: inline-flex; align-items: center;
+      padding: 3px 10px; font-size: 10px; font-weight: 600;
+      text-transform: uppercase; letter-spacing: 0.06em;
+      border-radius: 9999px; line-height: 1.4;
+    }
+    .badge-success { background: var(--accent-green-bg); color: var(--accent-green-text); }
+    .badge-warning { background: var(--accent-yellow-bg); color: var(--accent-yellow-text); }
+    .badge-error   { background: var(--accent-red-bg);   color: var(--accent-red-text); }
+    .badge-info    { background: var(--accent-blue-bg);  color: var(--accent-blue-text); }
+    .badge-ghost   { background: var(--canvas); color: var(--text-secondary); }
+    .badge-outline { background: transparent; border: 1px solid var(--border); color: var(--text-secondary); }
+    .badge-sm { padding: 2px 8px; font-size: 10px; }
+
+    /* Alerts */
+    .alert {
+      padding: 12px 16px; border-radius: var(--radius);
+      font-size: 13px; line-height: 1.5;
+    }
+    .alert-info { background: var(--accent-blue-bg); color: var(--accent-blue-text); }
+    .alert-error { background: var(--accent-red-bg); color: var(--accent-red-text); }
+
+    /* Tables */
+    .table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    .table th, .table td { padding: 12px 16px; text-align: left; }
+    .table th {
+      font-size: 10px; font-weight: 600; text-transform: uppercase;
+      letter-spacing: 0.06em; color: var(--text-secondary);
+      border-bottom: 1px solid var(--border);
+    }
+    .table td { border-bottom: 1px solid var(--border); }
+    .table tbody tr:last-child td { border-bottom: none; }
+    .table tbody tr:hover { background: var(--surface-2); }
+
+    /* Tabs */
+    .tabs {
+      display: flex; gap: 0; border-bottom: 1px solid var(--border);
+      margin-bottom: 24px;
+    }
+    .tab {
+      padding: 10px 20px; font-size: 13px; font-weight: 500;
+      color: var(--text-secondary); cursor: pointer;
+      border-bottom: 2px solid transparent; margin-bottom: -1px;
+      transition: all 150ms; user-select: none;
+    }
+    .tab:hover { color: var(--text); }
+    .tab-active {
+      color: var(--text); border-bottom-color: var(--text);
+      font-weight: 600;
+    }
+
+    /* Drawer / Sidebar */
+    .drawer { display: flex; min-height: 100vh; }
+    .drawer-content { flex: 1; min-width: 0; }
+    .drawer-side { width: 240px; flex-shrink: 0; }
+    .drawer-side aside {
+      background: var(--surface); border-right: 1px solid var(--border);
+      height: 100vh; position: sticky; top: 0;
+      display: flex; flex-direction: column;
+    }
+    .drawer-overlay { display: none; }
+    .menu { list-style: none; padding: 0; margin: 0; }
+    .menu li { padding: 0; }
+    .menu li a {
+      display: block; padding: 10px 16px; margin: 2px 12px;
+      font-size: 13px; font-weight: 500; color: var(--text-secondary);
+      border-radius: var(--radius-sm); cursor: pointer;
+      transition: all 120ms;
+    }
+    .menu li a:hover, .menu li a.active {
+      background: var(--canvas); color: var(--text);
+    }
+
+    /* Navbar */
+    .navbar {
+      background: var(--surface); border-bottom: 1px solid var(--border);
+      padding: 12px 20px; display: flex; align-items: center;
+    }
+
+    /* Modal */
+    .modal {
+      position: fixed; inset: 0; z-index: 1000;
+      display: none;
+      background: rgba(0,0,0,0.15); backdrop-filter: blur(2px);
+    }
+    dialog.modal[open] {
+      display: flex; align-items: center; justify-content: center;
+    }
+    .modal-box {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 28px;
+      max-width: 520px; width: 90%; max-height: 85vh; overflow-y: auto;
+    }
+    .modal-box.max-w-4xl { max-width: 900px; }
+    .modal-action {
+      display: flex; gap: 8px; justify-content: flex-end; margin-top: 24px;
+      padding-top: 16px; border-top: 1px solid var(--border);
+    }
+    .modal-backdrop { position: absolute; inset: 0; z-index: -1; }
+    .modal-backdrop button { width: 100%; height: 100%; border: none; background: transparent; cursor: default; }
+
+    /* Dividers */
+    .divider {
+      display: flex; align-items: center; gap: 12px;
+      font-size: 11px; font-weight: 600; text-transform: uppercase;
+      letter-spacing: 0.08em; color: var(--text-secondary);
+      margin: 28px 0 20px;
+    }
+    .divider::before, .divider::after {
+      content: ''; flex: 1; height: 1px; background: var(--border);
+    }
+
+    /* Links */
+    .link { color: var(--text-secondary); text-decoration: underline; text-underline-offset: 2px; cursor: pointer; }
+    .link:hover { color: var(--text); }
+
+    /* Utilities */
+    .text-base-content\/60 { color: var(--text-secondary); }
+    .text-error { color: var(--accent-red-text); }
+    .text-green-600 { color: var(--accent-green-text); }
+    .text-yellow-600 { color: var(--accent-yellow-text); }
+    .text-blue-600 { color: var(--accent-blue-text); }
+    .text-red-600 { color: var(--accent-red-text); }
+    .text-gray-500 { color: var(--text-secondary); }
+    .text-primary { color: var(--text); }
+    .font-mono { font-family: 'JetBrains Mono', monospace; }
+    .bg-base-200 { background: var(--canvas); }
+    .bg-base-100 { background: var(--surface); }
+    .shadow-xl, .shadow-lg { box-shadow: none; }
+    .min-h-screen { min-height: 100vh; }
+    .loading { display: inline-block; width: 14px; height: 14px;
+      border: 2px solid var(--border); border-top-color: var(--text);
+      border-radius: 50%; animation: spin 0.6s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* Toast Notifications */
+    .toast-container {
+      position: fixed; top: 20px; right: 20px; z-index: 9999;
+      display: flex; flex-direction: column; gap: 8px;
+      pointer-events: none;
+    }
+    .toast {
+      pointer-events: auto;
+      padding: 12px 18px; border-radius: var(--radius);
+      font-size: 13px; font-weight: 500; line-height: 1.4;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+      max-width: 360px; word-wrap: break-word;
+      animation: toastIn 0.3s ease, toastOut 0.3s ease 2.7s forwards;
+    }
+    .toast-success { background: var(--accent-green-bg); color: var(--accent-green-text); }
+    .toast-error   { background: var(--accent-red-bg);   color: var(--accent-red-text); }
+    .toast-info    { background: var(--accent-blue-bg);  color: var(--accent-blue-text); }
+    @keyframes toastIn {
+      from { opacity: 0; transform: translateX(30px); }
+      to   { opacity: 1; transform: translateX(0); }
+    }
+    @keyframes toastOut {
+      from { opacity: 1; transform: translateX(0); }
+      to   { opacity: 0; transform: translateX(30px); }
+    }
+  </style>
+</head>
+<body class="bg-base-200 min-h-screen">
+  <div id="app">
+    <div class="toast-container">
+      <div v-for="t in toasts" :key="t.id" class="toast" :class="'toast-' + t.type">
+        {{ t.message }}
+      </div>
+    </div>
+    <div v-if="!isAuthenticated" class="min-h-screen flex items-center justify-center">
+      <div class="card w-96 bg-base-100 shadow-xl">
+        <div class="card-body">
+          <h2 class="card-title editorial" style="font-size: 28px; margin-bottom: 24px;">{{ isLogin ? 'Login' : 'Register' }}</h2>
+          
+          <div v-if="authError" class="alert alert-error mb-4">
+            <span>{{ authError }}</span>
+          </div>
+
+          <div class="form-control mb-4" v-if="!isLogin">
+            <label class="label"><span class="label-text">Name</span></label>
+            <input v-model="authForm.name" type="text" class="input input-bordered" placeholder="Your name">
+          </div>
+
+          <div class="form-control mb-4">
+            <label class="label"><span class="label-text">Email</span></label>
+            <input v-model="authForm.email" type="email" class="input input-bordered" placeholder="email@example.com">
+          </div>
+
+          <div class="form-control mb-4">
+            <label class="label"><span class="label-text">Password</span></label>
+            <input v-model="authForm.password" type="password" class="input input-bordered" placeholder="••••••••">
+          </div>
+
+          <button @click="submitAuth" class="btn btn-primary w-full" :disabled="authLoading">
+            <span v-if="authLoading" class="loading loading-spinner"></span>
+            {{ isLogin ? 'Login' : 'Register' }}
+          </button>
+
+          <div class="text-center mt-4">
+            <a @click.prevent="isLogin = !isLogin" href="#" class="link link-primary">
+              {{ isLogin ? 'Need an account? Register' : 'Already have an account? Login' }}
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div v-else class="drawer lg:drawer-open">
+      <input id="drawer" type="checkbox" class="drawer-toggle">
+      
+      <div class="drawer-content flex flex-col">
+        <div class="navbar bg-base-100 shadow-lg lg:hidden">
+          <div class="flex-none">
+            <label for="drawer" class="btn btn-square btn-ghost">
+              <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" class="inline-block w-6 h-6 stroke-current"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path></svg>
+            </label>
+          </div>
+          <div class="flex-1"><a class="btn btn-ghost text-xl">Superblog</a></div>
+        </div>
+
+        <main class="flex-1 p-6">
+          <div v-if="currentView === 'blogs'" class="space-y-6">
+            <div class="flex justify-between items-center">
+              <h1 class="text-3xl font-bold">My Blogs</h1>
+              <button @click="showCreateBlog = true" class="btn btn-primary">+ New Blog</button>
+            </div>
+
+            <div v-if="blogs.length === 0" class="card bg-base-100 shadow-xl">
+              <div class="card-body text-center py-12">
+                <h3 class="text-xl mb-2">No blogs yet</h3>
+                <p class="text-base-content/60 mb-4">Create your first automated blog to get started.</p>
+                <button @click="showCreateBlog = true" class="btn btn-primary">Create Blog</button>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+              <div v-for="blog in blogs" :key="blog._id" class="card bg-base-100 shadow-xl">
+                <div class="card-body">
+                  <h2 class="card-title">{{ blog.name }}</h2>
+                  <p class="text-base-content/60 text-sm">{{ blog.description || 'No description' }}</p>
+                  <div class="flex gap-2 mt-2">
+                    <span class="badge" :class="blog.status === 'active' ? 'badge-success' : 'badge-warning'">{{ blog.status }}</span>
+                    <a :href="'/blog/' + blog.slug" target="_blank" class="badge badge-outline">/blog/{{ blog.slug }}</a>
+                  </div>
+                  <div class="card-actions justify-end mt-4">
+                    <button @click="selectBlog(blog)" class="btn btn-primary btn-sm">Manage</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div v-if="currentView === 'blog-detail' && selectedBlog" class="space-y-6">
+            <div class="flex items-center gap-4 mb-6">
+              <button @click="currentView = 'blogs'; selectedBlog = null" class="btn btn-ghost btn-sm">← Back</button>
+              <h1 class="text-3xl font-bold">{{ selectedBlog.name }}</h1>
+              <a :href="'/blog/' + selectedBlog.slug" target="_blank" class="btn btn-ghost btn-sm">View Blog ↗</a>
+            </div>
+
+            <div class="tabs tabs-boxed mb-6">
+              <a @click="blogTab = 'posts'" class="tab" :class="{ 'tab-active': blogTab === 'posts' }">Posts</a>
+              <a @click="blogTab = 'pages'" class="tab" :class="{ 'tab-active': blogTab === 'pages' }">Pages</a>
+              <a @click="blogTab = 'automation'" class="tab" :class="{ 'tab-active': blogTab === 'automation' }">Automation</a>
+              <a @click="blogTab = 'settings'" class="tab" :class="{ 'tab-active': blogTab === 'settings' }">Settings</a>
+            </div>
+
+            <div v-if="blogTab === 'posts'" class="space-y-4">
+              <div class="flex justify-between items-center">
+                <h2 class="text-xl font-semibold">Posts</h2>
+                <button @click="showCreatePost = true" class="btn btn-primary btn-sm">+ New Post</button>
+              </div>
+
+              <div class="overflow-x-auto">
+                <table class="table">
+                  <thead>
+                    <tr>
+                      <th>Title</th>
+                      <th>Status</th>
+                      <th>Updated</th>
+                      <th>Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr v-for="post in posts" :key="post._id">
+                      <td>{{ post.title }}</td>
+                      <td>
+                        <span class="badge" :class="post.status === 'published' ? 'badge-success' : 'badge-warning'">{{ post.status }}</span>
+                      </td>
+                      <td>{{ formatDate(post.updatedAt) }}</td>
+                      <td class="space-x-2">
+                        <button @click="editPost(post)" class="btn btn-ghost btn-xs">Edit</button>
+                        <button v-if="post.status === 'draft'" @click="publishPost(post._id)" class="btn btn-success btn-xs">Publish</button>
+                        <button v-else @click="unpublishPost(post._id)" class="btn btn-warning btn-xs">Unpublish</button>
+                        <button @click="deletePost(post._id)" class="btn btn-error btn-xs">Delete</button>
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <div v-if="blogTab === 'pages'" class="space-y-4">
+              <div class="flex justify-between items-center">
+                <h2 class="text-xl font-semibold">Pages</h2>
+                <button @click="showCreatePage = true" class="btn btn-primary btn-sm">+ New Page</button>
+              </div>
+
+              <div class="overflow-x-auto">
+                <table class="table">
+                  <thead>
+                    <tr>
+                      <th>Title</th>
+                      <th>Slug</th>
+                      <th>Status</th>
+                      <th>Nav</th>
+                      <th>Order</th>
+                      <th>Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr v-for="page in pages" :key="page._id">
+                      <td>{{ page.title }}</td>
+                      <td><code class="text-xs">/pages/{{ page.slug }}</code></td>
+                      <td>
+                        <span class="badge" :class="page.status === 'published' ? 'badge-success' : 'badge-warning'">{{ page.status }}</span>
+                      </td>
+                      <td>
+                        <span class="badge badge-sm" :class="page.showInNav ? 'badge-info' : 'badge-ghost'">{{ page.showInNav ? 'Yes' : 'No' }}</span>
+                      </td>
+                      <td>{{ page.order }}</td>
+                      <td class="space-x-2">
+                        <button @click="editPage(page)" class="btn btn-ghost btn-xs">Edit</button>
+                        <button v-if="page.status === 'draft'" @click="publishPage(page._id)" class="btn btn-success btn-xs">Publish</button>
+                        <button v-else @click="unpublishPage(page._id)" class="btn btn-warning btn-xs">Unpublish</button>
+                        <button @click="deletePage(page._id)" class="btn btn-error btn-xs">Delete</button>
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <div v-if="blogTab === 'automation'" class="space-y-6">
+              <div class="card bg-base-100 shadow-xl">
+                <div class="card-body">
+                  <h2 class="card-title">Automation Settings</h2>
+                  
+                  <div class="form-control">
+                    <label class="label cursor-pointer">
+                      <span class="label-text">Enable Automation</span>
+                      <input type="checkbox" v-model="automationConfig.enabled" class="toggle toggle-primary">
+                    </label>
+                  </div>
+
+                  <div class="form-control">
+                    <label class="label cursor-pointer">
+                      <span class="label-text">Enable Scheduled Runs</span>
+                      <input type="checkbox" v-model="automationConfig.scheduleEnabled" class="toggle toggle-primary">
+                    </label>
+                  </div>
+
+                  <div class="form-control">
+                    <label class="label"><span class="label-text">Cron Schedule</span></label>
+                    <input v-model="automationConfig.cron" type="text" class="input input-bordered" placeholder="0 9 * * 1,3,5">
+                    <label class="label"><span class="label-text-alt">e.g., "0 9 * * 1,3,5" = 9 AM on Mon, Wed, Fri</span></label>
+                  </div>
+
+                  <div class="form-control">
+                    <label class="label"><span class="label-text">Timezone</span></label>
+                    <input v-model="automationConfig.timezone" type="text" class="input input-bordered" placeholder="UTC">
+                  </div>
+
+                  <div class="form-control">
+                    <label class="label"><span class="label-text">Runs Per Day Limit</span></label>
+                    <input v-model.number="automationConfig.runsPerDayLimit" type="number" class="input input-bordered" min="1" max="10">
+                  </div>
+
+                  <div class="form-control">
+                    <label class="label cursor-pointer">
+                      <span class="label-text">Dry Run (no posts created)</span>
+                      <input type="checkbox" v-model="automationConfig.dryRun" class="toggle">
+                    </label>
+                  </div>
+
+                  <div class="divider">Generation (Post Writer)</div>
+                  <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div class="form-control">
+                      <label class="label"><span class="label-text">Provider</span></label>
+                      <input v-model="automationConfig.generation.providerKey" type="text" class="input input-bordered" placeholder="OpenRouter">
+                    </div>
+                    <div class="form-control">
+                      <label class="label"><span class="label-text">Model</span></label>
+                      <input v-model="automationConfig.generation.model" type="text" class="input input-bordered" placeholder="google/gemini-2.5-flash-lite">
+                    </div>
+                    <div class="form-control">
+                      <label class="label"><span class="label-text">Base URL (optional)</span></label>
+                      <input v-model="automationConfig.generation.baseUrl" type="text" class="input input-bordered" placeholder="https://openrouter.ai/api/v1/chat/completions">
+                    </div>
+                    <div class="form-control">
+                      <label class="label"><span class="label-text">API Key</span></label>
+                      <input v-model="automationConfig.generation.apiKey" type="password" class="input input-bordered" placeholder="sk-...">
+                    </div>
+                  </div>
+
+                  <div class="divider">Research</div>
+                  <div class="form-control mb-4">
+                    <label class="label cursor-pointer">
+                      <span class="label-text">Enable Research Step</span>
+                      <input type="checkbox" v-model="automationConfig.research.enabled" class="toggle">
+                    </label>
+                    <label class="label"><span class="label-text-alt">Disable if you don't have a research provider (e.g. Perplexity) credits</span></label>
+                  </div>
+                  <div v-if="automationConfig.research.enabled" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div class="form-control">
+                      <label class="label"><span class="label-text">Provider</span></label>
+                      <input v-model="automationConfig.research.providerKey" type="text" class="input input-bordered" placeholder="Perplexity">
+                    </div>
+                    <div class="form-control">
+                      <label class="label"><span class="label-text">Model</span></label>
+                      <input v-model="automationConfig.research.model" type="text" class="input input-bordered" placeholder="sonar">
+                    </div>
+                    <div class="form-control">
+                      <label class="label"><span class="label-text">Base URL (optional)</span></label>
+                      <input v-model="automationConfig.research.baseUrl" type="text" class="input input-bordered" placeholder="https://api.perplexity.ai/chat/completions">
+                    </div>
+                    <div class="form-control">
+                      <label class="label"><span class="label-text">API Key</span></label>
+                      <input v-model="automationConfig.research.apiKey" type="password" class="input input-bordered" placeholder="pplx-...">
+                    </div>
+                  </div>
+
+                  <div class="card-actions justify-end mt-4">
+                    <button @click="saveAutomationConfig" class="btn btn-primary" :disabled="savingConfig">
+                      <span v-if="savingConfig" class="loading loading-spinner loading-sm"></span>
+                      Save Config
+                    </button>
+                    <button @click="runAutomationNow" class="btn btn-secondary" :disabled="runningAutomation">
+                      <span v-if="runningAutomation" class="loading loading-spinner loading-sm"></span>
+                      Run Now
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              <div class="card bg-base-100 shadow-xl">
+                <div class="card-body">
+                  <h2 class="card-title">Run History</h2>
+                  <div class="overflow-x-auto">
+                    <table class="table table-sm">
+                      <thead>
+                        <tr>
+                          <th>Time</th>
+                          <th>Trigger</th>
+                          <th>Status</th>
+                          <th>Result</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        <tr v-for="run in automationRuns" :key="run._id">
+                          <td>{{ formatDate(run.createdAt) }}</td>
+                          <td>{{ run.trigger }}</td>
+                          <td>
+                            <span class="badge" :class="runStatusClass(run.status)">{{ run.status }}</span>
+                          </td>
+                          <td>
+                            <span v-if="run.results?.postId">
+                              <a :href="'/b/' + selectedBlog.slug + '/' + run.results.slug + '?draft=1'" target="_blank" class="link">{{ run.results.title }}</a>
+                            </span>
+                            <span v-else-if="run.error" class="text-error text-sm">{{ run.error }}</span>
+                            <span v-else>-</span>
+                          </td>
+                        </tr>
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div v-if="blogTab === 'settings'" class="card bg-base-100 shadow-xl">
+              <div class="card-body">
+                <h2 class="card-title">Blog Settings</h2>
+                
+                <div class="form-control">
+                  <label class="label"><span class="label-text">Blog Name</span></label>
+                  <input v-model="selectedBlog.name" type="text" class="input input-bordered">
+                </div>
+
+                <div class="form-control">
+                  <label class="label"><span class="label-text">Description</span></label>
+                  <textarea v-model="selectedBlog.description" class="textarea textarea-bordered" rows="3"></textarea>
+                </div>
+
+                <div class="form-control">
+                  <label class="label"><span class="label-text">Slug</span></label>
+                  <input v-model="selectedBlog.slug" type="text" class="input input-bordered">
+                </div>
+
+                <div class="form-control">
+                  <label class="label"><span class="label-text">Style Guide (for AI generation)</span></label>
+                  <textarea v-model="selectedBlog.styleGuide" class="textarea textarea-bordered" rows="4" placeholder="Write clear, concise content..."></textarea>
+                </div>
+
+                <div class="divider">Domain</div>
+
+                <div class="form-control">
+                  <label class="label"><span class="label-text">Domain Type</span></label>
+                  <select v-model="domainForm.domainType" class="select select-bordered">
+                    <option value="none">No domain (use /blog/:slug)</option>
+                    <option value="provided">Free .intrane.fr subdomain</option>
+                    <option value="custom">My own domain</option>
+                  </select>
+                </div>
+
+                <div v-if="domainForm.domainType === 'provided'" class="form-control mt-2">
+                  <label class="label"><span class="label-text">Provided Domain</span></label>
+                  <input type="text" class="input input-bordered" :value="`${selectedBlog.slug}.intrane.fr`" disabled>
+                  <label class="label">
+                    <span class="label-text-alt" :class="domainStatusClass(selectedBlog.domainStatus)">
+                      Status: {{ selectedBlog.domainStatus || 'none' }}
+                    </span>
+                  </label>
+                </div>
+
+                <div v-if="domainForm.domainType === 'custom'" class="form-control mt-2">
+                  <label class="label"><span class="label-text">Custom Domain</span></label>
+                  <input v-model="domainForm.customDomain" type="text" class="input input-bordered" placeholder="blog.example.com">
+                  <label class="label">
+                    <span class="label-text-alt" :class="domainStatusClass(selectedBlog.domainStatus)">
+                      Status: {{ selectedBlog.domainStatus || 'none' }}
+                      <span v-if="selectedBlog.domainVerifiedAt">(verified {{ formatDate(selectedBlog.domainVerifiedAt) }})</span>
+                    </span>
+                  </label>
+                </div>
+
+                <div v-if="domainForm.domainType === 'custom' && selectedBlog.customDomain" class="alert alert-info text-sm mt-2">
+                  <p><strong>DNS setup:</strong> Add a CNAME record pointing <code>{{ selectedBlog.customDomain }}</code> to your server.</p>
+                </div>
+
+                <div class="card-actions justify-end mt-4">
+                  <button @click="saveDomainSettings" class="btn btn-primary">Save Domain</button>
+                  <button v-if="selectedBlog.domainType !== 'none' && selectedBlog.domainStatus !== 'active'" @click="verifyDomain" class="btn btn-secondary">Verify</button>
+                  <button @click="saveBlogSettings" class="btn btn-primary">Save Settings</button>
+                  <button @click="deleteBlog" class="btn btn-error btn-outline">Delete Blog</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </main>
+      </div>
+
+      <div class="drawer-side">
+        <label for="drawer" class="drawer-overlay"></label>
+        <aside class="bg-base-100 w-64 min-h-screen flex flex-col">
+          <div class="p-4 border-b">
+            <h1 class="text-2xl font-bold editorial" style="color: var(--text);">Superblog</h1>
+          </div>
+          <ul class="menu p-4 flex-1">
+            <li><a @click="currentView = 'blogs'" :class="{ 'active': currentView === 'blogs' }">My Blogs</a></li>
+          </ul>
+          <div class="p-4 border-t">
+            <div class="text-sm text-base-content/60 mb-2">{{ user?.email }}</div>
+            <button @click="logout" class="btn btn-ghost btn-sm w-full">Logout</button>
+          </div>
+        </aside>
+      </div>
+    </div>
+
+    <dialog :open="showCreateBlog" class="modal">
+      <div class="modal-box">
+        <h3 class="font-bold text-lg">Create New Blog</h3>
+        <div class="form-control mt-4">
+          <label class="label"><span class="label-text">Blog Name</span></label>
+          <input v-model="newBlog.name" type="text" class="input input-bordered" placeholder="My Awesome Blog">
+        </div>
+        <div class="form-control mt-4">
+          <label class="label"><span class="label-text">Description</span></label>
+          <textarea v-model="newBlog.description" class="textarea textarea-bordered" placeholder="What is this blog about?"></textarea>
+        </div>
+        <div class="modal-action">
+          <button @click="showCreateBlog = false" class="btn btn-ghost">Cancel</button>
+          <button @click="createBlog" class="btn btn-primary">Create</button>
+        </div>
+      </div>
+      <form method="dialog" class="modal-backdrop"><button @click="showCreateBlog = false">close</button></form>
+    </dialog>
+
+    <dialog :open="showCreatePost" class="modal">
+      <div class="modal-box max-w-4xl">
+        <h3 class="font-bold text-lg">{{ editingPost ? 'Edit Post' : 'Create New Post' }}</h3>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-4">
+          <div class="form-control">
+            <label class="label"><span class="label-text">Title</span></label>
+            <input v-model="postForm.title" type="text" class="input input-bordered">
+          </div>
+          <div class="form-control">
+            <label class="label"><span class="label-text">Slug</span></label>
+            <input v-model="postForm.slug" type="text" class="input input-bordered" placeholder="auto-generated">
+          </div>
+        </div>
+        <div class="form-control mt-4">
+          <label class="label"><span class="label-text">Content (Markdown)</span></label>
+          <textarea v-model="postForm.markdown" class="textarea textarea-bordered font-mono" rows="12"></textarea>
+        </div>
+        <div class="form-control mt-4">
+          <label class="label"><span class="label-text">Excerpt</span></label>
+          <textarea v-model="postForm.excerpt" class="textarea textarea-bordered" rows="3" placeholder="Short summary (auto-generated from content if left empty)"></textarea>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-4">
+          <div class="form-control">
+            <label class="label"><span class="label-text">Category</span></label>
+            <input v-model="postForm.category" type="text" class="input input-bordered">
+          </div>
+          <div class="form-control">
+            <label class="label"><span class="label-text">Tags (comma-separated)</span></label>
+            <input v-model="postForm.tagsStr" type="text" class="input input-bordered" placeholder="tag1, tag2">
+          </div>
+        </div>
+        <div class="form-control mt-4">
+          <label class="label"><span class="label-text">SEO Title</span></label>
+          <input v-model="postForm.seoTitle" type="text" class="input input-bordered">
+        </div>
+        <div class="form-control mt-4">
+          <label class="label"><span class="label-text">SEO Description</span></label>
+          <textarea v-model="postForm.seoDescription" class="textarea textarea-bordered" rows="2"></textarea>
+        </div>
+        <div class="modal-action">
+          <button @click="closePostModal" class="btn btn-ghost">Cancel</button>
+          <button @click="savePost" class="btn btn-primary">{{ editingPost ? 'Update' : 'Create' }}</button>
+        </div>
+      </div>
+      <form method="dialog" class="modal-backdrop"><button @click="closePostModal">close</button></form>
+    </dialog>
+
+    <dialog :open="showCreatePage" class="modal">
+      <div class="modal-box max-w-4xl">
+        <h3 class="font-bold text-lg">{{ editingPage ? 'Edit Page' : 'Create New Page' }}</h3>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-4">
+          <div class="form-control">
+            <label class="label"><span class="label-text">Title</span></label>
+            <input v-model="pageForm.title" type="text" class="input input-bordered">
+          </div>
+          <div class="form-control">
+            <label class="label"><span class="label-text">Slug</span></label>
+            <input v-model="pageForm.slug" type="text" class="input input-bordered" placeholder="auto-generated">
+          </div>
+        </div>
+        <div class="form-control mt-4">
+          <label class="label"><span class="label-text">Content (Markdown)</span></label>
+          <textarea v-model="pageForm.markdown" class="textarea textarea-bordered font-mono" rows="10"></textarea>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mt-4">
+          <div class="form-control">
+            <label class="label"><span class="label-text">Order</span></label>
+            <input v-model.number="pageForm.order" type="number" class="input input-bordered" min="0">
+          </div>
+          <div class="form-control">
+            <label class="label"><span class="label-text">Nav Label</span></label>
+            <input v-model="pageForm.navLabel" type="text" class="input input-bordered" placeholder="Menu label">
+          </div>
+          <div class="form-control flex items-center justify-center">
+            <label class="label cursor-pointer gap-2">
+              <span class="label-text">Show in Navigation</span>
+              <input type="checkbox" v-model="pageForm.showInNav" class="checkbox checkbox-primary">
+            </label>
+          </div>
+        </div>
+        <div class="form-control mt-4">
+          <label class="label"><span class="label-text">SEO Title</span></label>
+          <input v-model="pageForm.seoTitle" type="text" class="input input-bordered">
+        </div>
+        <div class="form-control mt-4">
+          <label class="label"><span class="label-text">SEO Description</span></label>
+          <textarea v-model="pageForm.seoDescription" class="textarea textarea-bordered" rows="2"></textarea>
+        </div>
+        <div class="modal-action">
+          <button @click="closePageModal" class="btn btn-ghost">Cancel</button>
+          <button @click="savePage" class="btn btn-primary">{{ editingPage ? 'Update' : 'Create' }}</button>
+        </div>
+      </div>
+      <form method="dialog" class="modal-backdrop"><button @click="closePageModal">close</button></form>
+    </dialog>
+  </div>
+
+  <script>
+    const { createApp, ref, reactive, computed, onMounted, watch } = Vue;
+
+    createApp({
+      setup() {
+        const token = ref(localStorage.getItem('token') || '');
+        const user = ref(null);
+        const isAuthenticated = computed(() => !!token.value && !!user.value);
+
+        const isLogin = ref(true);
+        const authForm = reactive({ email: '', password: '', name: '' });
+        const authError = ref('');
+        const authLoading = ref(false);
+
+        const toasts = ref([]);
+        let toastId = 0;
+        function showToast(message, type = 'info') {
+          const id = ++toastId;
+          toasts.value.push({ id, message, type });
+          setTimeout(() => {
+            toasts.value = toasts.value.filter(t => t.id !== id);
+          }, 3000);
+        }
+
+        const currentView = ref('blogs');
+        const blogs = ref([]);
+        const selectedBlog = ref(null);
+        const blogTab = ref('posts');
+        const posts = ref([]);
+
+        const showCreateBlog = ref(false);
+        const newBlog = reactive({ name: '', description: '' });
+
+        const showCreatePost = ref(false);
+        const editingPost = ref(null);
+        const postForm = reactive({
+          title: '', slug: '', markdown: '', category: '', tagsStr: '',
+          seoTitle: '', seoDescription: '', excerpt: ''
+        });
+
+        const showCreatePage = ref(false);
+        const editingPage = ref(null);
+        const pages = ref([]);
+        const pageForm = reactive({
+          title: '', slug: '', markdown: '', seoTitle: '', seoDescription: '',
+          order: 0, showInNav: true, navLabel: ''
+        });
+
+        const domainForm = reactive({ domainType: 'none', customDomain: '' });
+
+        const automationConfig = reactive({
+          enabled: false, scheduleEnabled: false, cron: '0 9 * * 1,3,5',
+          timezone: 'UTC', runsPerDayLimit: 1, dryRun: false,
+          generation: { providerKey: 'OpenRouter', model: 'google/gemini-2.5-flash-lite', baseUrl: '', apiKey: '' },
+          research: { enabled: true, providerKey: 'Perplexity', model: 'sonar', baseUrl: '', apiKey: '' },
+        });
+        const automationRuns = ref([]);
+        const savingConfig = ref(false);
+        const runningAutomation = ref(false);
+
+        async function api(path, options = {}) {
+          const headers = { 'Content-Type': 'application/json' };
+          if (token.value) headers['Authorization'] = `Bearer ${token.value}`;
+          const res = await fetch(path, { ...options, headers });
+          const data = await res.json();
+          if (!res.ok) throw new Error(data.error || 'Request failed');
+          return data;
+        }
+
+        async function submitAuth() {
+          authError.value = '';
+          authLoading.value = true;
+          try {
+            const endpoint = isLogin.value ? '/saas/api/auth/login' : '/saas/api/auth/register';
+            const body = isLogin.value
+              ? { email: authForm.email, password: authForm.password }
+              : { email: authForm.email, password: authForm.password, name: authForm.name };
+            const res = await fetch(endpoint, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify(body)
+            });
+            const data = await res.json();
+            if (!res.ok) throw new Error(data.error || 'Auth failed');
+            token.value = data.token;
+            localStorage.setItem('token', data.token);
+            if (data.refreshToken) localStorage.setItem('refreshToken', data.refreshToken);
+            user.value = data.user;
+            await loadBlogs();
+          } catch (err) {
+            authError.value = err.message;
+          }
+          authLoading.value = false;
+        }
+
+        async function loadUser() {
+          if (!token.value) return;
+          try {
+            const data = await api('/saas/api/auth/me');
+            user.value = data.user || data;
+          } catch (err) {
+            token.value = '';
+            localStorage.removeItem('token');
+          }
+        }
+
+        function logout() {
+          token.value = '';
+          user.value = null;
+          localStorage.removeItem('token');
+          localStorage.removeItem('refreshToken');
+        }
+
+        async function loadBlogs() {
+          try {
+            const data = await api('/api/blogs');
+            blogs.value = data.blogs || [];
+          } catch (err) {
+            console.error(err);
+          }
+        }
+
+        async function createBlog() {
+          try {
+            await api('/api/blogs', { method: 'POST', body: JSON.stringify(newBlog) });
+            showCreateBlog.value = false;
+            newBlog.name = '';
+            newBlog.description = '';
+            await loadBlogs();
+          } catch (err) {
+            showToast(err.message, 'error');
+          }
+        }
+
+        async function selectBlog(blog) {
+          selectedBlog.value = { ...blog };
+          domainForm.domainType = blog.domainType || 'none';
+          domainForm.customDomain = blog.customDomain || '';
+          currentView.value = 'blog-detail';
+          blogTab.value = 'posts';
+          await loadPosts();
+          await loadPages();
+          await loadAutomationConfig();
+          await loadAutomationRuns();
+        }
+
+        async function loadPosts() {
+          if (!selectedBlog.value) return;
+          try {
+            const data = await api(`/api/blogs/${selectedBlog.value._id}/posts`);
+            posts.value = data.posts || [];
+          } catch (err) {
+            console.error(err);
+          }
+        }
+
+        async function loadPages() {
+          if (!selectedBlog.value) return;
+          try {
+            const data = await api(`/api/blogs/${selectedBlog.value._id}/pages`);
+            pages.value = data.pages || [];
+          } catch (err) {
+            console.error(err);
+          }
+        }
+
+        function editPage(page) {
+          editingPage.value = page._id;
+          pageForm.title = page.title || '';
+          pageForm.slug = page.slug || '';
+          pageForm.markdown = page.markdown || '';
+          pageForm.seoTitle = page.seoTitle || '';
+          pageForm.seoDescription = page.seoDescription || '';
+          pageForm.order = page.order ?? 0;
+          pageForm.showInNav = page.showInNav !== false;
+          pageForm.navLabel = page.navLabel || '';
+          showCreatePage.value = true;
+        }
+
+        function closePageModal() {
+          showCreatePage.value = false;
+          editingPage.value = null;
+          Object.assign(pageForm, { title: '', slug: '', markdown: '', seoTitle: '', seoDescription: '', order: 0, showInNav: true, navLabel: '' });
+        }
+
+        async function savePage() {
+          const body = { ...pageForm };
+          try {
+            if (editingPage.value) {
+              await api(`/api/blogs/${selectedBlog.value._id}/pages/${editingPage.value}`, { method: 'PUT', body: JSON.stringify(body) });
+            } else {
+              await api(`/api/blogs/${selectedBlog.value._id}/pages`, { method: 'POST', body: JSON.stringify(body) });
+            }
+            closePageModal();
+            await loadPages();
+          } catch (err) {
+            showToast(err.message, 'error');
+          }
+        }
+
+        async function publishPage(pageId) {
+          try {
+            await api(`/api/blogs/${selectedBlog.value._id}/pages/${pageId}/publish`, { method: 'PUT' });
+            await loadPages();
+          } catch (err) {
+            showToast(err.message, 'error');
+          }
+        }
+
+        async function unpublishPage(pageId) {
+          try {
+            await api(`/api/blogs/${selectedBlog.value._id}/pages/${pageId}/unpublish`, { method: 'PUT' });
+            await loadPages();
+          } catch (err) {
+            showToast(err.message, 'error');
+          }
+        }
+
+        async function deletePage(pageId) {
+          if (!confirm('Delete this page?')) return;
+          try {
+            await api(`/api/blogs/${selectedBlog.value._id}/pages/${pageId}`, { method: 'DELETE' });
+            await loadPages();
+          } catch (err) {
+            showToast(err.message, 'error');
+          }
+        }
+
+        async function loadAutomationConfig() {
+          if (!selectedBlog.value) return;
+          try {
+            const data = await api(`/api/automation/${selectedBlog.value._id}/config`);
+            const cfg = data.config || {};
+            const mergedGen = { ...automationConfig.generation, ...(cfg.generation || {}) };
+            const mergedRes = { ...automationConfig.research, ...(cfg.research || {}) };
+            if (mergedGen.providerKey?.toLowerCase() === 'openrouter' && !mergedGen.baseUrl) {
+              mergedGen.baseUrl = OPENROUTER_BASE_URL;
+            }
+            if (mergedRes.providerKey?.toLowerCase() === 'openrouter' && !mergedRes.baseUrl) {
+              mergedRes.baseUrl = OPENROUTER_BASE_URL;
+            }
+            Object.assign(automationConfig, {
+              ...cfg,
+              generation: mergedGen,
+              research: mergedRes,
+            });
+          } catch (err) {
+            console.error(err);
+          }
+        }
+
+        async function loadAutomationRuns() {
+          if (!selectedBlog.value) return;
+          try {
+            const data = await api(`/api/automation/${selectedBlog.value._id}/runs`);
+            automationRuns.value = data.runs || [];
+          } catch (err) {
+            console.error(err);
+          }
+        }
+
+        async function saveAutomationConfig() {
+          savingConfig.value = true;
+          try {
+            await api(`/api/automation/${selectedBlog.value._id}/config`, {
+              method: 'PUT',
+              body: JSON.stringify(automationConfig)
+            });
+            showToast('Config saved!', 'success');
+          } catch (err) {
+            showToast(err.message, 'error');
+          }
+          savingConfig.value = false;
+        }
+
+        async function runAutomationNow() {
+          runningAutomation.value = true;
+          try {
+            await api(`/api/automation/${selectedBlog.value._id}/run-now`, { method: 'POST' });
+            await loadAutomationRuns();
+            await loadPosts();
+            showToast('Automation run started!', 'success');
+          } catch (err) {
+            showToast(err.message, 'error');
+          }
+          runningAutomation.value = false;
+        }
+
+        function editPost(post) {
+          editingPost.value = post._id;
+          postForm.title = post.title || '';
+          postForm.slug = post.slug || '';
+          postForm.markdown = post.markdown || '';
+          postForm.excerpt = post.excerpt || '';
+          postForm.category = post.category || '';
+          postForm.tagsStr = (post.tags || []).join(', ');
+          postForm.seoTitle = post.seoTitle || '';
+          postForm.seoDescription = post.seoDescription || '';
+          showCreatePost.value = true;
+        }
+
+        function closePostModal() {
+          showCreatePost.value = false;
+          editingPost.value = null;
+          Object.assign(postForm, { title: '', slug: '', markdown: '', excerpt: '', category: '', tagsStr: '', seoTitle: '', seoDescription: '' });
+        }
+
+        async function savePost() {
+          const tags = postForm.tagsStr.split(',').map(t => t.trim()).filter(Boolean);
+          const body = { ...postForm, tags };
+          delete body.tagsStr;
+
+          try {
+            if (editingPost.value) {
+              await api(`/api/blogs/${selectedBlog.value._id}/posts/${editingPost.value}`, { method: 'PUT', body: JSON.stringify(body) });
+            } else {
+              await api(`/api/blogs/${selectedBlog.value._id}/posts`, { method: 'POST', body: JSON.stringify(body) });
+            }
+            closePostModal();
+            await loadPosts();
+          } catch (err) {
+            showToast(err.message, 'error');
+          }
+        }
+
+        async function publishPost(postId) {
+          try {
+            await api(`/api/blogs/${selectedBlog.value._id}/posts/${postId}/publish`, { method: 'PUT' });
+            await loadPosts();
+          } catch (err) {
+            showToast(err.message, 'error');
+          }
+        }
+
+        async function unpublishPost(postId) {
+          try {
+            await api(`/api/blogs/${selectedBlog.value._id}/posts/${postId}/unpublish`, { method: 'PUT' });
+            await loadPosts();
+          } catch (err) {
+            showToast(err.message, 'error');
+          }
+        }
+
+        async function deletePost(postId) {
+          if (!confirm('Delete this post?')) return;
+          try {
+            await api(`/api/blogs/${selectedBlog.value._id}/posts/${postId}`, { method: 'DELETE' });
+            await loadPosts();
+          } catch (err) {
+            showToast(err.message, 'error');
+          }
+        }
+
+        async function saveBlogSettings() {
+          try {
+            await api(`/api/blogs/${selectedBlog.value._id}`, { method: 'PUT', body: JSON.stringify(selectedBlog.value) });
+            await loadBlogs();
+            showToast('Settings saved!', 'success');
+          } catch (err) {
+            showToast(err.message, 'error');
+          }
+        }
+
+        async function saveDomainSettings() {
+          try {
+            const body = {
+              domainType: domainForm.domainType,
+              customDomain: domainForm.customDomain,
+            };
+            const data = await api(`/api/blogs/${selectedBlog.value._id}/domain`, { method: 'PUT', body: JSON.stringify(body) });
+            selectedBlog.value = { ...selectedBlog.value, ...data.blog };
+            await loadBlogs();
+            showToast('Domain saved!', 'success');
+          } catch (err) {
+            showToast(err.message, 'error');
+          }
+        }
+
+        async function verifyDomain() {
+          try {
+            const data = await api(`/api/blogs/${selectedBlog.value._id}/domain/verify`, { method: 'POST' });
+            selectedBlog.value = { ...selectedBlog.value, ...data.blog };
+            await loadBlogs();
+            showToast(data.message, 'success');
+          } catch (err) {
+            showToast(err.message, 'error');
+          }
+        }
+
+        function domainStatusClass(status) {
+          const map = { none: 'text-gray-500', pending: 'text-yellow-600', verified: 'text-blue-600', active: 'text-green-600', error: 'text-red-600' };
+          return map[status] || 'text-gray-500';
+        }
+
+        async function deleteBlog() {
+          if (!confirm('Delete this blog and all its posts?')) return;
+          try {
+            await api(`/api/blogs/${selectedBlog.value._id}`, { method: 'DELETE' });
+            currentView.value = 'blogs';
+            selectedBlog.value = null;
+            await loadBlogs();
+          } catch (err) {
+            showToast(err.message, 'error');
+          }
+        }
+
+        function formatDate(d) {
+          if (!d) return '';
+          return new Date(d).toLocaleString();
+        }
+
+        function runStatusClass(status) {
+          const map = { succeeded: 'badge-success', failed: 'badge-error', partial: 'badge-warning', skipped: 'badge-ghost', running: 'badge-info' };
+          return map[status] || 'badge-ghost';
+        }
+
+        const OPENROUTER_BASE_URL = 'https://openrouter.ai/api/v1/chat/completions';
+
+        watch(() => automationConfig.generation.providerKey, (val) => {
+          if (val && val.toLowerCase() === 'openrouter' && !automationConfig.generation.baseUrl) {
+            automationConfig.generation.baseUrl = OPENROUTER_BASE_URL;
+          }
+        });
+
+        watch(() => automationConfig.research.providerKey, (val) => {
+          if (val && val.toLowerCase() === 'openrouter' && !automationConfig.research.baseUrl) {
+            automationConfig.research.baseUrl = OPENROUTER_BASE_URL;
+          }
+        });
+
+        onMounted(async () => {
+          await loadUser();
+          if (user.value) await loadBlogs();
+        });
+
+        return {
+          toasts, showToast,
+          token, user, isAuthenticated, isLogin, authForm, authError, authLoading, submitAuth, logout,
+          currentView, blogs, selectedBlog, blogTab, posts, showCreateBlog, newBlog, createBlog, selectBlog,
+          showCreatePost, editingPost, postForm, editPost, closePostModal, savePost, publishPost, unpublishPost, deletePost,
+          showCreatePage, editingPage, pages, pageForm, editPage, closePageModal, savePage, publishPage, unpublishPage, deletePage, loadPages,
+          domainForm, saveDomainSettings, verifyDomain, domainStatusClass,
+          automationConfig, automationRuns, savingConfig, runningAutomation, saveAutomationConfig, runAutomationNow, loadPosts,
+          saveBlogSettings, deleteBlog, formatDate, runStatusClass
+        };
+      }
+    }).mount('#app');
+  </script>
+</body>
+</html>

@@ -1,0 +1,45 @@
+# Keep image small — exclude everything not needed at runtime
+.git
+.github
+.gitignore
+
+# Docs
+docs/
+README.md
+CHANGELOG.md
+*.md
+
+# Tests
+coverage/
+*.test.js
+
+# Dev / local files
+.env*
+!.env.example
+node_modules/
+ref-saasbackend/
+
+# Build artifacts
+dist/
+build/
+*.log
+
+# OS
+.DS_Store
+Thumbs.db
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Windsurf / Devin
+.windsurf/
+.devin/
+.agents/
+
+# Temporary scripts
+tmp/
+temp/
+scripts/tmp-*
